@@ -1,0 +1,7 @@
+section_id,course_code,class_days,class_start,class_end,exam_date,exam_start,exam_end
+AI-A,AI,"Sun,Wed",09:00,10:20,2026-12-10,09:00,11:00
+AI-B,AI,"Mon,Thu",09:00,10:20,2026-12-11,09:00,11:00
+OS-A,OS,"Sun,Wed",10:00,11:20,2026-12-10,10:30,12:30
+OS-B,OS,"Mon,Thu",10:30,11:50,2026-12-12,09:00,11:00
+DB-A,DB,"Sun,Wed",11:30,12:50,2026-12-13,09:00,11:00
+DB-B,DB,"Tue,Fri",09:00,10:20,2026-12-14,09:00,11:00
