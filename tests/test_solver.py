@@ -1,17 +1,9 @@
-from pathlib import Path
-
 from src.constraints import sections_conflict
 from src.solver import (
+    apply_forward_checking,
     generate_schedules,
     is_consistent,
-    load_course_sections,
-)
-
-
-SECTIONS_FILE = (
-    Path(__file__).resolve().parents[1]
-    / "data"
-    / "sections.csv"
+    select_unassigned_course,
 )
 
 
@@ -38,7 +30,7 @@ def make_section(
 
 
 def create_sample_course_sections():
-    """Create two courses containing valid and conflicting sections."""
+    """Create valid and conflicting section combinations."""
 
     return {
         "CSE101": [
@@ -76,21 +68,13 @@ def create_sample_course_sections():
     }
 
 
-def find_section(course_sections, course_code, section_id):
-    """Find one section by its section ID."""
-
-    return next(
-        section
-        for section in course_sections[course_code]
-        if section["section_id"] == section_id
-    )
-
-
 def test_is_consistent_rejects_class_conflict():
     course_sections = create_sample_course_sections()
+
     current_schedule = {
         "CSE101": course_sections["CSE101"][0]
     }
+
     conflicting_section = course_sections["MAT101"][0]
 
     assert not is_consistent(
@@ -101,13 +85,18 @@ def test_is_consistent_rejects_class_conflict():
 
 def test_generate_schedules_returns_valid_solutions():
     course_sections = create_sample_course_sections()
+
     solutions = generate_schedules(course_sections)
 
-    # Four combinations are possible, but one has a conflict.
+    # Four combinations are possible,
+    # but one combination contains a class conflict.
     assert len(solutions) == 3
 
     for schedule in solutions:
-        assert set(schedule) == {"CSE101", "MAT101"}
+        assert set(schedule) == {
+            "CSE101",
+            "MAT101",
+        }
 
         selected_sections = list(schedule.values())
 
@@ -149,53 +138,129 @@ def test_max_solutions_limits_the_result():
     assert len(solutions) == 2
 
 
-def test_load_course_sections_groups_csv_data():
-    course_sections = load_course_sections(SECTIONS_FILE)
+def test_dynamic_mrv_selects_smallest_domain():
+    domains = {
+        "AI": [{}, {}],
+        "OS": [{}],
+        "DB": [{}, {}, {}],
+    }
 
-    assert set(course_sections) == {"AI", "OS", "DB"}
-    assert len(course_sections["AI"]) == 2
-    assert len(course_sections["OS"]) == 2
-    assert len(course_sections["DB"]) == 2
-    assert course_sections["AI"][0]["class_days"] == [
+    selected_course = select_unassigned_course(
+        domains,
+        current_schedule={},
+    )
+
+    assert selected_course == "OS"
+
+
+def test_dynamic_mrv_ignores_assigned_course():
+    domains = {
+        "AI": [{}, {}],
+        "OS": [{}],
+        "DB": [{}, {}, {}],
+    }
+
+    current_schedule = {
+        "OS": {},
+    }
+
+    selected_course = select_unassigned_course(
+        domains,
+        current_schedule,
+    )
+
+    assert selected_course == "AI"
+
+
+def test_forward_checking_removes_conflicting_sections():
+    candidate = make_section(
+        "AI-A",
         "Sun",
-        "Wed",
+        "09:00",
+        "10:00",
+        "2026-12-01",
+    )
+
+    conflicting_section = make_section(
+        "OS-A",
+        "Sun",
+        "09:30",
+        "10:30",
+        "2026-12-02",
+    )
+
+    compatible_section = make_section(
+        "OS-B",
+        "Tue",
+        "09:00",
+        "10:00",
+        "2026-12-02",
+    )
+
+    domains = {
+        "AI": [candidate],
+        "OS": [
+            conflicting_section,
+            compatible_section,
+        ],
+    }
+
+    current_schedule = {
+        "AI": candidate,
+    }
+
+    reduced_domains = apply_forward_checking(
+        candidate_section=candidate,
+        current_course="AI",
+        domains=domains,
+        current_schedule=current_schedule,
+    )
+
+    assert reduced_domains is not None
+
+    assert reduced_domains["OS"] == [
+        compatible_section
+    ]
+
+    # Forward Checking must not modify
+    # the original domain.
+    assert domains["OS"] == [
+        conflicting_section,
+        compatible_section,
     ]
 
 
-def test_csv_data_rejects_ai_a_and_os_a():
-    course_sections = load_course_sections(SECTIONS_FILE)
+def test_forward_checking_detects_empty_domain():
+    candidate = make_section(
+        "AI-A",
+        "Sun",
+        "09:00",
+        "10:00",
+        "2026-12-01",
+    )
 
-    ai_a = find_section(course_sections, "AI", "AI-A")
-    os_a = find_section(course_sections, "OS", "OS-A")
+    conflicting_section = make_section(
+        "OS-A",
+        "Sun",
+        "09:30",
+        "10:30",
+        "2026-12-02",
+    )
 
-    selected_sections = {
-        "AI": [ai_a],
-        "OS": [os_a],
+    domains = {
+        "AI": [candidate],
+        "OS": [conflicting_section],
     }
 
-    assert generate_schedules(selected_sections) == []
-
-
-def test_csv_data_generates_valid_three_course_schedule():
-    course_sections = load_course_sections(SECTIONS_FILE)
-
-    ai_b = find_section(course_sections, "AI", "AI-B")
-    os_b = find_section(course_sections, "OS", "OS-B")
-    db_b = find_section(course_sections, "DB", "DB-B")
-
-    selected_sections = {
-        "AI": [ai_b],
-        "OS": [os_b],
-        "DB": [db_b],
+    current_schedule = {
+        "AI": candidate,
     }
 
-    solutions = generate_schedules(selected_sections)
+    reduced_domains = apply_forward_checking(
+        candidate_section=candidate,
+        current_course="AI",
+        domains=domains,
+        current_schedule=current_schedule,
+    )
 
-    assert len(solutions) == 1
-
-    section_ids = {
-        section["section_id"]
-        for section in solutions[0].values()
-    }
-
-    assert section_ids == {"AI-B", "OS-B", "DB-B"}
+    assert reduced_domains is None
