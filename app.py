@@ -1,6 +1,10 @@
 import pandas as pd
 import streamlit as st
 
+from src.auth import (
+    require_authorized_user,
+    user_is_logged_in,
+)
 from src.solver import (
     generate_schedules,
     load_course_sections,
@@ -10,6 +14,11 @@ from src.validators import (
     load_prerequisite_map,
     max_credits_for_cgpa,
     validate_credit_request,
+)
+from views.landing import (
+    apply_styles,
+    render_dashboard,
+    render_landing,
 )
 
 
@@ -21,10 +30,64 @@ st.set_page_config(
     page_title="RoutineCraft AI",
     page_icon="📅",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 
-# Load course and prerequisite information.
+apply_styles()
+
+
+# Logged-out users can only view the public landing page.
+if not user_is_logged_in():
+    render_landing()
+    st.stop()
+
+
+# Verify Google authentication and the permitted UIU email domain.
+current_user = require_authorized_user()
+
+
+# Protected application navigation.
+with st.sidebar:
+    st.title("RoutineCraft AI")
+    st.caption(current_user["email"])
+
+    selected_page = st.radio(
+        "Navigation",
+        options=[
+            "Dashboard",
+            "Routine Generator",
+        ],
+        key="main_navigation",
+    )
+
+    st.divider()
+
+    if st.button(
+        "Log out",
+        use_container_width=True,
+        key="sidebar_logout",
+    ):
+        st.logout()
+
+    st.divider()
+    st.header("About")
+
+    st.write(
+        "RoutineCraft AI uses CSP backtracking to generate "
+        "valid, conflict-free course routines."
+    )
+
+    st.caption("Developed by Adit, Efty, and Siyam")
+
+
+# Avoid loading routine-generator data while viewing the dashboard.
+if selected_page == "Dashboard":
+    render_dashboard(current_user)
+    st.stop()
+
+
+# Load academic data only for authenticated and authorized users.
 course_data = pd.read_csv(COURSES_FILE)
 
 course_codes = course_data["course_code"].tolist()
@@ -54,38 +117,36 @@ prerequisite_options = sorted(
 )
 
 
-st.title("📅 RoutineCraft AI")
-st.subheader("Smart Course Routine Generator")
+st.title("📅 Routine Generator")
+st.subheader("Create a conflict-free course routine")
 
 st.write(
-    "Create a conflict-free course routine based on your "
-    "CGPA, completed prerequisites, and preferences."
+    "Enter your academic information, select courses, and "
+    "generate suitable routine combinations."
 )
 
 st.info(
-    "Enter your academic information to begin generating "
-    "a suitable routine."
+    "RoutineCraft validates your CGPA credit limit, selected "
+    "credits, prerequisites, class times, and examination times."
 )
-
-
-with st.sidebar:
-    st.header("About")
-
-    st.write(
-        "RoutineCraft AI uses CSP backtracking to generate "
-        "valid course routines."
-    )
-
-    st.markdown("---")
-    st.caption("Developed by Adit, Efty, and Siyam")
-
 
 st.markdown("---")
 st.header("Student Information")
 
+
+user_name = current_user.get("name", "UIU Student")
+
+default_student_name = (
+    ""
+    if user_name == "UIU Student"
+    else user_name
+)
+
+
 with st.form("student_information_form"):
     name = st.text_input(
         "Student Name",
+        value=default_student_name,
         placeholder="Enter your full name",
     )
 
@@ -133,6 +194,7 @@ with st.form("student_information_form"):
 
     submitted = st.form_submit_button(
         "Generate Routine",
+        type="primary",
         use_container_width=True,
     )
 
@@ -144,7 +206,10 @@ if submitted:
     elif not selected_courses:
         st.error("Please select at least one course.")
 
-    elif not validate_credit_request(cgpa, requested_credits):
+    elif not validate_credit_request(
+        cgpa,
+        requested_credits,
+    ):
         maximum_credits = max_credits_for_cgpa(cgpa)
 
         st.error(
@@ -166,16 +231,17 @@ if submitted:
             )
 
         else:
-            missing = find_missing_prerequisites(
+            missing_prerequisites = find_missing_prerequisites(
                 selected_courses=selected_courses,
                 completed_courses=completed_courses,
                 prerequisite_map=prerequisite_map,
             )
 
-            if missing:
+            if missing_prerequisites:
                 missing_message = "; ".join(
                     f"{course}: {', '.join(requirements)}"
-                    for course, requirements in missing.items()
+                    for course, requirements
+                    in missing_prerequisites.items()
                 )
 
                 st.error(
@@ -189,7 +255,10 @@ if submitted:
                 )
 
                 selected_course_sections = {
-                    course: all_course_sections.get(course, [])
+                    course: all_course_sections.get(
+                        course,
+                        [],
+                    )
                     for course in selected_courses
                 }
 
@@ -237,9 +306,8 @@ if submitted:
                         )
 
                     st.info(
-                        "These are valid routine options. "
-                        "Preference-based ranking will be "
-                        "added in the next phase."
+                        "These routines satisfy the current "
+                        "academic and scheduling constraints."
                     )
 
                     for index, schedule in enumerate(
