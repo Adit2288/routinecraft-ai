@@ -1,4 +1,75 @@
 course_code,course_name,credits
-AI,Artificial Intelligence,3
-OS,Operating Systems,3
-DB,Database Management Systems,3
+ENG1011,English I,3
+BDS1201,History of the Emergence of Bangladesh,2
+CSE1110,Introduction to Computer Systems,1
+MATH1151,Fundamental Calculus,3
+ENG1013,English II,3
+CSE1111,Structured Programming Language,3
+CSE1112,Structured Programming Language Laboratory,1
+CSE2213,Discrete Mathematics,3
+MATH2183,Calculus and Linear Algebra,3
+PHY2105,Physics,3
+PHY2106,Physics Laboratory,1
+CSE2215,Data Structure and Algorithms I,3
+CSE2216,Data Structure and Algorithms I Laboratory,1
+MATH2201,Coordinate Geometry and Vector Analysis,3
+CSE1325,Digital Logic Design,3
+CSE1326,Digital Logic Design Laboratory,1
+CSE1115,Object Oriented Programming,3
+CSE1116,Object Oriented Programming Laboratory,1
+MATH2205,Probability and Statistics,3
+SOC2101,"Society, Technology and Engineering Ethics",3
+CSE2217,Data Structure and Algorithms II,3
+CSE2218,Data Structure and Algorithms II Laboratory,1
+EEE2113,Electrical Circuits,3
+CSE3521,Database Management Systems,3
+CSE3522,Database Management Systems Laboratory,1
+EEE2123,Electronics,3
+EEE2124,Electronics Laboratory,1
+CSE4165,Web Programming,3
+CSE3313,Computer Architecture,3
+CSE2118,Advanced Object Oriented Programming Laboratory,1
+BIO3105,Biology for Engineers,3
+CSE3411,System Analysis and Design,3
+CSE3412,System Analysis and Design Laboratory,1
+CSE4325,Microprocessors and Microcontrollers,3
+CSE4326,Microprocessors and Microcontrollers Laboratory,1
+CSE3421,Software Engineering,3
+CSE3422,Software Engineering Laboratory,1
+CSE3811,Artificial Intelligence,3
+CSE3812,Artificial Intelligence Laboratory,1
+CSE2233,Theory of Computation,3
+PMG4101,Project Management,3
+CSE3711,Computer Networks,3
+CSE3712,Computer Networks Laboratory,1
+CSE4000A,Final Year Design Project I,2
+CSE4509,Operating Systems,3
+CSE4510,Operating Systems Laboratory,1
+CSE4000B,Final Year Design Project II,2
+CSE4531,Computer Security,3
+CSE4000C,Final Year Design Project III,2
+EEE4261,Green Computing,3
+GED1005,AI Literacy and Prompt Engineering,3
+ECO4101,Economics,3
+ACT2111,Financial and Managerial Accounting,3
+TEC2499,Technology Entrepreneurship,3
+CSE4125,Ethical Hacking and Network Defense,3
+CSE4777,Network Security,3
+CSE4587,Cloud Computing,3
+CSE4611,Compiler Design,3
+CSE4621,Computer Graphics,3
+CSE4451,Human Computer Interaction,3
+CSE4435,Software Architecture,3
+CSE4181,Mobile Application Development,3
+CSE4945,UI: Concepts and Design,3
+CSE4495,Software Testing and Quality Assurance,3
+CSE4327,VLSI Design,3
+CSE4399,Embedded Machine Learning (Special Topics),3
+CSE4889,Machine Learning,3
+CSE4891,Data Mining,3
+CSE4817,Big Data Analytics,3
+CSE4883,Digital Image Processing,3
+CSE4811,Natural Language Processing,3
+CSE4813,Deep Learning,3
+CSE4893,Introduction to Bioinformatics,3
+CSE4133,Business Intelligence,3

@@ -1,3 +1,12 @@
+MISSING_EXAM_VALUES = {
+    "",
+    "N/A",
+    "NA",
+    "NONE",
+    "NAN",
+}
+
+
 def time_to_minutes(time_text: str) -> int:
     """Convert a time such as 10:30 into total minutes."""
     hours, minutes = map(int, time_text.split(":"))
@@ -8,7 +17,7 @@ def times_overlap(
     start_a: str,
     end_a: str,
     start_b: str,
-    end_b: str
+    end_b: str,
 ) -> bool:
     """Check whether two time ranges overlap."""
     return (
@@ -33,6 +42,11 @@ def normalize_days(days) -> set:
     }
 
 
+def exam_value_is_missing(value) -> bool:
+    """Check whether an examination value is missing."""
+    return str(value).strip().upper() in MISSING_EXAM_VALUES
+
+
 def has_class_conflict(section_a: dict, section_b: dict) -> bool:
     """Check whether two sections have a class-time conflict."""
     days_a = normalize_days(section_a["class_days"])
@@ -53,20 +67,34 @@ def has_class_conflict(section_a: dict, section_b: dict) -> bool:
 
 def has_exam_conflict(section_a: dict, section_b: dict) -> bool:
     """Check whether two sections have an examination conflict."""
-    exam_date_a = str(section_a.get("exam_date", "")).strip()
-    exam_date_b = str(section_b.get("exam_date", "")).strip()
+    exam_date_a = section_a.get("exam_date", "")
+    exam_date_b = section_b.get("exam_date", "")
+    exam_start_a = section_a.get("exam_start", "")
+    exam_start_b = section_b.get("exam_start", "")
+    exam_end_a = section_a.get("exam_end", "")
+    exam_end_b = section_b.get("exam_end", "")
 
-    if not exam_date_a or not exam_date_b:
+    exam_values = (
+        exam_date_a,
+        exam_date_b,
+        exam_start_a,
+        exam_start_b,
+        exam_end_a,
+        exam_end_b,
+    )
+
+    # Labs/projects without central exams cannot create exam conflicts.
+    if any(exam_value_is_missing(value) for value in exam_values):
         return False
 
-    if exam_date_a != exam_date_b:
+    if str(exam_date_a).strip() != str(exam_date_b).strip():
         return False
 
     return times_overlap(
-        section_a["exam_start"],
-        section_a["exam_end"],
-        section_b["exam_start"],
-        section_b["exam_end"],
+        str(exam_start_a).strip(),
+        str(exam_end_a).strip(),
+        str(exam_start_b).strip(),
+        str(exam_end_b).strip(),
     )
 
 
