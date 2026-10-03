@@ -1,246 +1,114 @@
+from html import escape
+from pathlib import Path
+
 import streamlit as st
 
 from src.auth import auth_is_configured
 
 
+LANDING_HTML_FILE = Path(__file__).with_name("landing.html")
+APP_CSS_FILE = Path(__file__).with_name("app.css")
+
+
 def apply_styles() -> None:
-    """Apply the shared RoutineCraft visual style."""
+    """Apply the shared RoutineCraft style to the signed-in pages."""
 
-    st.markdown(
-        """
-        <style>
-        .block-container {
-            max-width: 1180px;
-            padding-top: 2rem;
-            padding-bottom: 3rem;
-        }
-
-        .rc-hero {
-            padding: 3rem;
-            border-radius: 24px;
-            color: white;
-            background:
-                linear-gradient(
-                    135deg,
-                    #101b4a 0%,
-                    #3a2a83 50%,
-                    #6d3df5 100%
-                );
-            margin-bottom: 1.5rem;
-            box-shadow: 0 18px 45px rgba(16, 27, 74, 0.20);
-        }
-
-        .rc-hero-badge {
-            display: inline-block;
-            padding: 0.35rem 0.75rem;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 999px;
-            color: #ffffff;
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
-        }
-
-        .rc-hero h1 {
-            max-width: 780px;
-            margin: 0 0 0.75rem 0;
-            font-size: 3rem;
-            line-height: 1.08;
-        }
-
-        .rc-hero p {
-            max-width: 760px;
-            margin: 0;
-            color: #e7e9ff;
-            font-size: 1.05rem;
-            line-height: 1.7;
-        }
-
-        .rc-card {
-            min-height: 165px;
-            padding: 1.35rem;
-            border: 1px solid #dde2ec;
-            border-radius: 18px;
-            background: #ffffff;
-            box-shadow: 0 8px 25px rgba(23, 33, 62, 0.06);
-        }
-
-        .rc-card-number {
-            color: #6d3df5;
-            font-weight: 700;
-            font-size: 0.85rem;
-        }
-
-        .rc-card h3 {
-            margin: 0.4rem 0 0.5rem 0;
-            color: #101b4a;
-        }
-
-        .rc-card p {
-            margin: 0;
-            color: #5c647a;
-            line-height: 1.55;
-        }
-
-        .rc-footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #dde2ec;
-            color: #697086;
-            text-align: center;
-            font-size: 0.85rem;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.html(APP_CSS_FILE)
 
 
 def render_landing() -> None:
     """Render the public page shown before authentication."""
 
-    hero_html = (
-        '<section class="rc-hero">'
-        '<div class="rc-hero-badge">'
-        'UIU Smart Course Planning'
-        '</div>'
-        '<h1>'
-        'Build a conflict-free routine with confidence.'
-        '</h1>'
-        '<p>'
-        'RoutineCraft AI validates academic requirements, '
-        'rejects class and examination clashes, and generates '
-        'suitable course routines using CSP.'
-        '</p>'
-        '</section>'
-    )
+    # Every "Open the planner" link on the page points to ?login=1.
+    if st.query_params.get("login") == "1":
+        del st.query_params["login"]
 
-    st.markdown(
-        hero_html,
-        unsafe_allow_html=True,
-    )
-
-    first, second, third = st.columns(3)
-
-    with first:
-        st.markdown(
-            (
-                '<div class="rc-card">'
-                '<div class="rc-card-number">STEP 01</div>'
-                '<h3>Validate</h3>'
-                '<p>'
-                'Check CGPA credit limits, selected credits, '
-                'completed courses, and prerequisites.'
-                '</p>'
-                '</div>'
-            ),
-            unsafe_allow_html=True,
-        )
-
-    with second:
-        st.markdown(
-            (
-                '<div class="rc-card">'
-                '<div class="rc-card-number">STEP 02</div>'
-                '<h3>Solve</h3>'
-                '<p>'
-                'Use CSP backtracking to reject class-time and '
-                'examination conflicts.'
-                '</p>'
-                '</div>'
-            ),
-            unsafe_allow_html=True,
-        )
-
-    with third:
-        st.markdown(
-            (
-                '<div class="rc-card">'
-                '<div class="rc-card-number">STEP 03</div>'
-                '<h3>Compare</h3>'
-                '<p>'
-                'Review up to three valid routine combinations '
-                'before planning registration.'
-                '</p>'
-                '</div>'
-            ),
-            unsafe_allow_html=True,
-        )
-
-    st.write("")
-
-    login_column, information_column = st.columns([1, 2])
-
-    with login_column:
         if auth_is_configured():
-            if st.button(
-                "Continue with UIU Google account",
-                type="primary",
-                use_container_width=True,
-                key="landing_google_login",
-            ):
-                st.login("google")
-        else:
-            st.warning(
-                "Google login is not configured yet. "
-                "The project administrator must add local secrets."
-            )
+            st.login("google")
+            st.stop()
 
-    with information_column:
-        st.info(
-            "RoutineCraft uses Google only to verify identity. "
-            "It never asks for a UIU or UCAM password."
+    notice = ""
+
+    if not auth_is_configured():
+        notice = (
+            '<div class="notice"><div class="wrap">'
+            "Google login is not configured yet. "
+            "The project administrator must add local secrets."
+            "</div></div>"
         )
 
-    st.markdown(
-        (
-            '<div class="rc-footer">'
-            'RoutineCraft AI &middot; '
-            'Developed by Adit, Efty, and Siyam'
-            '</div>'
-        ),
-        unsafe_allow_html=True,
+    page_html = LANDING_HTML_FILE.read_text(encoding="utf-8")
+
+    st.html(
+        page_html.replace("<!--NOTICE-->", notice),
+        unsafe_allow_javascript=True,
     )
+
+
+def open_routine_generator() -> None:
+    """Switch the sidebar navigation (key set in app.py) to the generator."""
+
+    st.session_state["main_navigation"] = "Routine Generator"
 
 
 def render_dashboard(user: dict) -> None:
     """Render the protected student dashboard."""
 
-    st.title(f"Welcome, {user['name']}")
-    st.caption(user["email"])
+    first_name = user["name"].split()[0]
 
-    st.write(
-        "Your account is authorized. Continue to the routine "
-        "generator from the sidebar."
+    if first_name.islower():
+        first_name = first_name.capitalize()
+
+    st.html(
+        '<div class="rcd"><div class="rcd-hero">'
+        '<span class="rcd-label"><span class="dot"></span>'
+        "Signed in &middot; UIU account verified</span>"
+        f"<h1>Welcome back, <mark>{escape(first_name)}</mark>.</h1>"
+        '<p class="rcd-lede">Pick your courses and RoutineCraft hands back '
+        "routines where no two classes and no two exams overlap.</p>"
+        "</div></div>"
     )
 
-    first, second, third = st.columns(3)
-
-    first.metric(
-        "Routine options",
-        "Up to 3",
-        help="The solver can return up to three valid combinations.",
+    st.button(
+        "Open the Routine Generator",
+        type="primary",
+        on_click=open_routine_generator,
+        key="dashboard_open_generator",
     )
 
-    second.metric(
-        "Academic checks",
-        "CGPA + Prerequisite",
-    )
-
-    third.metric(
-        "Conflict checks",
-        "Class + Exam",
-    )
-
-    st.subheader("How RoutineCraft works")
-
-    st.markdown(
-        "1. Open **Routine Generator** from the sidebar.\n"
-        "2. Enter your academic information.\n"
-        "3. Select courses and completed prerequisites.\n"
-        "4. Generate and compare valid routines."
-    )
-
-    st.info(
-        "RoutineCraft provides recommendations only. "
-        "It does not register courses or access UCAM."
+    st.html(
+        '<div class="rcd">'
+        '<div class="rcd-stats">'
+        '<div><span class="rcd-label">Routine options</span>'
+        "<b>Up to 3</b>"
+        "<p>Valid section combinations returned for each request.</p></div>"
+        '<div><span class="rcd-label">Academic checks</span>'
+        "<b>4 rules</b>"
+        "<p>CGPA credit limit, credit total, completed credits "
+        "and prerequisites.</p></div>"
+        '<div><span class="rcd-label">Conflict checks</span>'
+        "<b>0 clashes</b>"
+        "<p>Class times and final exam slots are both checked.</p></div>"
+        "</div>"
+        '<div class="rcd-split">'
+        '<div><span class="rcd-label">How it works</span>'
+        "<h2>Four steps to your routine.</h2></div>"
+        '<ol class="rcd-steps">'
+        "<li><div><h3>Open the generator</h3>"
+        "<p>Use the button above or Routine Generator in the sidebar.</p>"
+        "</div></li>"
+        "<li><div><h3>Enter your academic information</h3>"
+        "<p>Your CGPA, completed credits and the credits you want "
+        "this trimester.</p></div></li>"
+        "<li><div><h3>Choose courses</h3>"
+        "<p>Select courses and the prerequisites you have "
+        "already completed.</p></div></li>"
+        "<li><div><h3>Compare routines</h3>"
+        "<p>Each option lists class days, times, section and "
+        "exam slot for every course.</p></div></li>"
+        "</ol></div>"
+        '<div class="rcd-note"><span class="rcd-label">Note</span>'
+        "<span>RoutineCraft provides recommendations only. "
+        "It does not register courses or access UCAM.</span></div>"
+        "</div>"
     )
