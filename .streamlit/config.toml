@@ -1,7 +1,28 @@
+# Colors and fonts match views/landing.html (light palette).
 [theme]
 base = "light"
-primaryColor = "#6D3DF5"
-backgroundColor = "#F7F8FC"
-secondaryBackgroundColor = "#EEF2FF"
-textColor = "#17213E"
-font = "sans serif"
+primaryColor = "#0F1B2D"
+backgroundColor = "#EEF2F0"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F1B2D"
+linkColor = "#0F1B2D"
+borderColor = "#CBD5D2"
+dataframeBorderColor = "#CBD5D2"
+dataframeHeaderBackgroundColor = "#EEF2F0"
+codeBackgroundColor = "#FFFFFF"
+redColor = "#D9383F"
+greenColor = "#1F7A4D"
+blueColor = "#2452F5"
+font = "'Schibsted Grotesk':https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "'Bricolage Grotesque':https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap, sans-serif"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap, monospace"
+headingFontWeights = [800, 800, 700, 600, 600, 600]
+baseRadius = "none"
+buttonRadius = "none"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF2F0"
+headingFont = "'Bricolage Grotesque':https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap, sans-serif"
