@@ -1,5 +1,3 @@
-from html import escape
-
 import pandas as pd
 import streamlit as st
 
@@ -93,14 +91,8 @@ def render_sidebar(current_user: dict) -> str:
     """Render protected navigation."""
 
     with st.sidebar:
-        st.html(
-            '<div class="rcs-brand"><span>Routine</span>Craft AI</div>'
-            '<div class="rcs-user">'
-            '<span class="rcs-label">Signed in</span>'
-            f"<b>{escape(current_user['name'])}</b>"
-            f"<small>{escape(current_user['email'])}</small>"
-            "</div>"
-        )
+        st.title("RoutineCraft AI")
+        st.caption(current_user["email"])
 
         selected_page = st.radio(
             "Navigation",
@@ -121,15 +113,16 @@ def render_sidebar(current_user: dict) -> str:
             st.logout()
 
         st.divider()
+        st.header("About")
 
-        st.html(
-            '<div class="rcs-about">'
-            '<span class="rcs-label">About</span>'
-            "<p>RoutineCraft AI uses CSP backtracking "
+        st.write(
+            "RoutineCraft AI uses CSP backtracking "
             "to generate valid, conflict-free "
-            "course routines.</p>"
-            '<div class="rcs-team">Adit &middot; Efty &middot; Siyam</div>'
-            "</div>"
+            "course routines."
+        )
+
+        st.caption(
+            "Developed by Adit, Efty, and Siyam"
         )
 
     return selected_page
@@ -587,11 +580,11 @@ def render_routine_generator(
 def main() -> None:
     """Run the RoutineCraft application."""
 
+    apply_styles()
+
     if not user_is_logged_in():
         render_landing()
         st.stop()
-
-    apply_styles()
 
     current_user = require_authorized_user()
 
